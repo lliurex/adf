@@ -61,7 +61,7 @@ class User:
     def print(self):
         print(f"Username: {self.username}")
         print(f"Surname: {self.surname}")
-        print(f"User Type: {User.EQVALENT_USER_TYPES[self.user_type]}")
+        print(f"User Type: {self.EQIVALENT_USER_TYPES[self.user_type]}")
         if self.password:
             print(f"Password is {self.password}")
         else:
