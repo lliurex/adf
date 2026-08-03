@@ -1,5 +1,5 @@
 from pathlib import Path
-import crypt
+from argon2 import PasswordHasher
 
 from llxgvagate.user import User, Group
 from llxgvagate.base_plugin import BasePlugin
@@ -42,6 +42,8 @@ class Easy(BasePlugin):
                         break
                 else:
                     return None, GvaGateError.UserNotFound
+            ph = PasswordHasher()
+            if not ph.verify(stored_password_hash, password):
             if not crypt.crypt(password, stored_password_hash) == stored_password_hash:
                 return None, GvaGateError.InvalidPassword
         else:

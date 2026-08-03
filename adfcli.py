@@ -3,7 +3,7 @@
 import sys
 import argparse
 from pathlib import Path
-
+from argon2 import PasswordHasher
 class User:
 
     EQVALENT_USER_TYPES = {
@@ -64,11 +64,8 @@ class User:
             print("Password is not set.")
 
     def get_hash_password(self):
-        import crypt
-        import random
-        import string
-        salt = ''.join(random.choices(string.ascii_letters + string.digits, k=16))
-        return crypt.crypt(self.password, salt)
+        hp = PasswordHasher()
+        return hp.hash(self.password)
 
     def serialize(self):
         # Serialize the user object to a string for storage in the passwd file
