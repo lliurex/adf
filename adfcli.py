@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 
-import sys
 import argparse
+import sys
 from pathlib import Path
+
 from argon2 import PasswordHasher
+
+
 class User:
 
-    EQVALENT_USER_TYPES = {
-        "s": "student",
-        "t": "teacher",
-        "a": "admin",
-        "n": "noDocente"
-    }
+    def __init__(self, login, username, surname, user_type,
+                 password=None) -> None:
+        self.EQIVALENT_USER_TYPES = {
+            "s": "student",
+            "t": "teacher",
+            "a": "admin",
+            "n": "noDocente"
+        }
 
-    def __init__(self, login, username, surname, user_type, password=None):
         self.login = login
         self.username = username
         self.surname = surname
@@ -29,7 +33,7 @@ class User:
 
     def require_user_type(self):
         user_t = input("Enter user type [s]tudent|[t]eacher|[a]dmin|[n]oDocente: ").strip().lower()[0].lower()
-        if user_t in User.EQVALENT_USER_TYPES:
+        if user_t in self.EQIVALENT_USER_TYPES:
             self.user_type = user_t
         else:
             self.user_type = "s"
@@ -72,6 +76,7 @@ class User:
         # Format: login:uid:username:surname:user_type
         return f"{self.login}:{self.uid}:{self.username}:{self.surname}:{self.user_type}"
 
+
 class ADFCLI:
     def __init__(self):
         self.passwd = Path("/var/lib/adf/passwd")
@@ -105,9 +110,9 @@ class ADFCLI:
         user.require_unique_password()
         correct = False
         while not correct:
-            print("")
+            print()
             user.print()
-            print("")
+            print()
             response = input("Is this information correct? [Y]es/[n]o/[c]ancel: ").lower()
 
             if response == "yes" or response == "y" or response == "":
@@ -134,12 +139,11 @@ class ADFCLI:
                     user.require_user_type()
                     user.require_unique_password()
             # Save user to passwd and shadow files
-        with self.passwd.open("a") as passwd_file:
-            with self.shadow.open("a") as shadow_file:
-                user.uid = self.get_next_uid()
-                passwd_file.write(f"{user.serialize()}\n")
-                shadow_file.write(f"{user.login}:{user.get_hash_password()}\n")
-            
+        with self.passwd.open("a") as passwd_file, self.shadow.open("a") as shadow_file:
+            user.uid = self.get_next_uid()
+            passwd_file.write(f"{user.serialize()}\n")
+            shadow_file.write(f"{user.login}:{user.get_hash_password()}\n")
+
     def remove_user(self, login):
         if not self.passwd.exists():
             print("No users to remove.")
@@ -148,14 +152,13 @@ class ADFCLI:
             lines = passwd_file.readlines()
         with self.shadow.open("r") as shadow_file:
             shadow_lines = shadow_file.readlines()
-        with self.passwd.open("w") as passwd_file:
-            with self.shadow.open("w") as shadow_file:
-                for line in lines:
-                    if not line.startswith(f"{login}:"):
-                        passwd_file.write(line)
-                for line in shadow_lines:
-                    if not line.startswith(f"{login}:"):
-                        shadow_file.write(line)
+        with self.passwd.open("w") as passwd_file, self.shadow.open("w") as shadow_file:
+            for line in lines:
+                if not line.startswith(f"{login}:"):
+                    passwd_file.write(line)
+            for line in shadow_lines:
+                if not line.startswith(f"{login}:"):
+                    shadow_file.write(line)
 
     def get_next_uid(self):
         if not self.passwd.exists():
@@ -174,10 +177,9 @@ class ADFCLI:
             print(f"User {user.login} already exists.")
             sys.exit(1)
         user.uid = self.get_next_uid()
-        with self.passwd.open("a") as passwd_file:
-            with self.shadow.open("a") as shadow_file:
-                passwd_file.write(f"{user.serialize()}\n")
-                shadow_file.write(f"{user.login}:{user.get_hash_password()}\n")
+        with self.passwd.open("a") as passwd_file, self.shadow.open("a") as shadow_file:
+            passwd_file.write(f"{user.serialize()}\n")
+            shadow_file.write(f"{user.login}:{user.get_hash_password()}\n")
 
     def run(self, action, user, args):
         if args.unattended:
@@ -195,17 +197,16 @@ class ADFCLI:
             sys.exit(1)
 
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="ADF CLI")
     # add optional argument for unattended user creation with username, surname, type and password 
-    parser.add_argument("--unattended",action="store_true", help="Unattended user creation")
+    parser.add_argument("--unattended", action="store_true", help="Unattended user creation")
     parser.add_argument("action", choices=["add", "remove"])
     parser.add_argument("login")
-    parser.add_argument("--username","-u", help="Username for unattended user creation")
-    parser.add_argument("--surname","-s", help="Surname for unattended user creation")
-    parser.add_argument("--type","-t", choices=["s", "t", "a", "n"], help="User type for unattended user creation")
-    parser.add_argument("--password","-p", help="Password for unattended user creation")
+    parser.add_argument("--username", "-u", help="Username for unattended user creation")
+    parser.add_argument("--surname", "-s", help="Surname for unattended user creation")
+    parser.add_argument("--type", "-t", choices=["s", "t", "a", "n"], help="User type for unattended user creation")
+    parser.add_argument("--password", "-p", help="Password for unattended user creation")
     args = parser.parse_args()
     adf_cli = ADFCLI()
     adf_cli.run(args.action, args.login, args)
