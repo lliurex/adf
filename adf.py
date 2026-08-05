@@ -44,7 +44,6 @@ class Easy(BasePlugin):
                     return None, GvaGateError.UserNotFound
             ph = PasswordHasher()
             if not ph.verify(stored_password_hash, password):
-            if not crypt.crypt(password, stored_password_hash) == stored_password_hash:
                 return None, GvaGateError.InvalidPassword
         else:
             return None, GvaGateError.ServerNotFound
@@ -55,7 +54,7 @@ class Easy(BasePlugin):
         if result['user_type'] == "s":
             user.groups.append(Group("Alumno", 70001))
         elif result['user_type'] == "t":
-            user.groups.append(Group("Profesor", 70002))
+            user.groups.append(Group("Docente", 70002))
         elif result['user_type'] == "a":
             user.groups.append(Group("Administrador", 70003))
         elif result['user_type'] == "n":
