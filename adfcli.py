@@ -22,7 +22,7 @@ class User:
         self.username = username
         self.surname = surname
         self.user_type = user_type
-        self.password = None
+        self.password = password
         self.uid = None
 
     def require_username(self):
